@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Daily Routine - Reading</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #a2d2ff;
+            --sunny-yellow: #ffea00;
+            --soft-pink: #ffafcc;
+            --text-dark: #333333;
+            --highlight: #fb5607;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .main-card {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 50px;
+            border: 10px solid var(--primary-blue);
+            box-shadow: 0 20px 0 #bde0fe;
+            text-align: center;
+            max-width: 650px;
+            width: 90%;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: #ef476f;
+            font-size: 32px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0px #ffd166;
+        }
+
+        #reading-container {
+            font-size: 28px;
+            line-height: 2;
+            color: var(--text-dark);
+            background: #f1faff;
+            padding: 30px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+            border: 2px dashed var(--primary-blue);
+        }
+
+        /* Highlighting Animation */
+        .word {
+            display: inline-block;
+            padding: 0 6px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .active {
+            background-color: var(--highlight);
+            color: white !important;
+            transform: scale(1.3);
+            box-shadow: 0 5px 15px rgba(251, 86, 7, 0.4);
+            z-index: 10;
+        }
+
+        .play-button {
+            background-color: #06d6a0;
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 26px;
+            font-family: 'Fredoka One', cursive;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #05a87d;
+            transition: 0.1s;
+        }
+
+        .play-button:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #05a87d;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-card">
+    <h1>My Happy Day! ☀️</h1>
+    <div id="reading-container"></div>
+    <button class="play-button" onclick="startSpeaking()">▶ READ SLOWLY</button>
+</div>
+
+<script>
+    // Daily conversation words for kids
+    const dailyText = "Good morning! I wake up and smile at the sun. I brush my teeth and wash my face. I eat my breakfast and drink my milk. I put on my shoes to go outside. I have a happy day with my friends.";
+
+    const container = document.getElementById('reading-container');
+    const words = dailyText.split(" ");
+    
+    // Prepare the HTML text
+    container.innerHTML = words.map((word, index) => 
+        `<span class="word" id="word-${index}">${word}</span>`
+    ).join(" ");
+
+    function startSpeaking() {
+        // Stop current audio if playing
+        window.speechSynthesis.cancel();
+
+        const msg = new SpeechSynthesisUtterance(dailyText);
+        
+        // --- SPEECH SETTINGS ---
+        msg.rate = 0.4;   // VERY SLOW SPEED
+        msg.pitch = 1.2;  // Child-friendly female pitch
+        
+        // Find a Female Voice
+        const voices = window.speechSynthesis.getVoices();
+        const voice = voices.find(v => v.name.includes('Female') || v.name.includes('Google US English') || v.name.includes('Samantha') || v.name.includes('Zira'));
+        if (voice) msg.voice = voice;
+
+        // --- THE HIGHLIGHTER ---
+        msg.onboundary = function(event) {
+            if (event.name === 'word') {
+                const charPos = event.charIndex;
+                const textBefore = dailyText.substring(0, charPos);
+                // Count how many spaces were before this word to find the index
+                const currentWordIdx = textBefore.trim() === "" ? 0 : textBefore.trim().split(/\s+/).length;
+
+                // Reset all words
+                document.querySelectorAll('.word').forEach(w => w.classList.remove('active'));
+
+                // Highlight current word
+                const element = document.getElementById(`word-${currentWordIdx}`);
+                if (element) {
+                    element.classList.add('active');
+                }
+            }
+        };
+
+        // Clear highlight at the end
+        msg.onend = () => {
+            document.querySelectorAll('.word').forEach(w => w.classList.remove('active'));
+        };
+
+        window.speechSynthesis.speak(msg);
+    }
+
+    // Ensure voices are loaded
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+</script>
+
+</body>
+</html>
